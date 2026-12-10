@@ -15,8 +15,8 @@
 
 | Nombre completo | Código estudiantil | Correo electrónico |
 |---|---|---|
-|  |  |  |
-|  |  |  |
+| Samuel Ocampo Villegas | 2459503 |  |
+| Rigoberto Ospina Martinez | 2459734 |  |
 |  |  |  |
 
 ## 1. Descripción del proyecto
@@ -116,6 +116,9 @@ La conexión a internet será necesaria únicamente para las funcionalidades que
 - [x] Calculadora numérica funcional para el método de bisección.
 - [x] Visualizador 2D para funciones de una variable.
 - [x] Visualizador 3D para superficies z = f(x, y), con evaluación AST segura.
+- [x] Conversión con signo y parte fraccionaria entre bases 2–36.
+- [x] Análisis de errores absoluto, relativo y porcentual.
+- [x] Polinomios de Taylor y Maclaurin hasta orden 20.
 
 ### 5.2. Motor matemático local
 
@@ -123,6 +126,7 @@ La conexión a internet será necesaria únicamente para las funcionalidades que
 - [x] Interpretación básica de enunciados.
 - [x] Implementación del método de bisección.
 - [x] Implementación de Newton-Raphson, secante y falsa posición.
+- [x] Implementación de aproximaciones de Taylor y Maclaurin.
 - [x] Implementación de operaciones aritméticas.
 - [x] Generación de procedimientos matemáticos mediante árboles de sintaxis abstracta (AST).
 - [x] Validación básica de entradas.
@@ -177,9 +181,9 @@ La conexión a internet será necesaria únicamente para las funcionalidades que
 | Método de Newton-Raphson | Implementado |
 | Método de la secante | Implementado |
 | Método de falsa posición | Implementado |
-| Polinomios de Taylor y Maclaurin | Pendiente |
-| Conversión entre sistemas numéricos | Pendiente |
-| Análisis del error | Pendiente |
+| Polinomios de Taylor y Maclaurin (orden 0–20) | Implementado |
+| Conversión entre sistemas numéricos (bases 2–36) | Implementado |
+| Análisis del error | Implementado |
 | Aritmética computacional | Pendiente |
 | Interpolación de Lagrange | Pendiente |
 | Diferencias divididas de Newton | Pendiente |
@@ -210,6 +214,16 @@ Para las siguientes etapas del proyecto se plantea implementar:
 La calculadora numérica aplica bisección, Newton-Raphson, secante y falsa posición.
 Newton-Raphson y secante convergen cuando el residuo absoluto es menor o igual que
 la tolerancia; bisección usa su cota de error y falsa posición el ancho del intervalo.
+La conversión acepta signos y fracciones en bases 2–36; la interfaz permite elegir
+de 0 a 30 dígitos fraccionarios y permite redondear al más cercano (con empates
+alejándose de cero) o truncar hacia cero. El análisis compara expresiones numéricas
+mediante el parser seguro; si el valor exacto es cero, el error relativo y
+porcentual se muestran como indefinidos.
+La calculadora también construye polinomios de Taylor y Maclaurin de orden 0 a 20,
+evalúa la aproximación en un punto y muestra el desarrollo término a término.
+Solo compara el error absoluto real cuando la función tiene un valor real finito
+en ese punto; es un error local, no una cota global. La función, el centro y el
+punto se interpretan con el parser AST seguro y las funciones permitidas.
 Otros métodos numéricos siguen pendientes. El visualizador 3D se limita a
 superficies reales z = f(x, y). Su evaluador acepta x, y, pi, e, E, operaciones
 aritméticas y funciones matemáticas permitidas (trigonométricas, raíz, exponencial,
@@ -263,7 +277,10 @@ Proyect_simulacion/
 │
 ├── matematicas/
 │   ├── __init__.py
-│   └── aritmetica.py
+│   ├── analisis_error.py
+│   ├── aritmetica.py
+│   ├── series_taylor.py
+│   └── sistemas_numericos.py
 │
 ├── metodos/
 │   ├── __init__.py
@@ -287,7 +304,11 @@ Proyect_simulacion/
 │   ├── test_biseccion.py
 │   ├── test_graficas_3d.py
 │   ├── test_interfaz_fase_dos.py
+│   ├── test_interfaz_fase_tres.py
 │   ├── test_nuevos_metodos.py
+│   ├── test_analisis_error.py
+│   ├── test_series_taylor.py
+│   ├── test_sistemas_numericos.py
 │   └── test_motor_local.py
 │
 ├── assets/
@@ -441,6 +462,20 @@ Para probar la calculadora y sus recorridos de interfaz:
 python -m pytest pruebas/test_interfaz_fase_dos.py -v
 ```
 
+Para probar conversión y análisis del error:
+
+```bash
+python -m pytest pruebas/test_sistemas_numericos.py pruebas/test_analisis_error.py -v
+python -m pytest pruebas/test_interfaz_fase_tres.py -v
+```
+
+Para probar Taylor y Maclaurin:
+
+```bash
+python -m pytest pruebas/test_series_taylor.py -v
+python -m pytest pruebas/test_interfaz_fase_tres.py -v
+```
+
 ### 13.1. Pruebas desarrolladas
 
 | Módulo | Cantidad de pruebas |
@@ -450,12 +485,17 @@ python -m pytest pruebas/test_interfaz_fase_dos.py -v
 | Integración del motor local | 10 |
 | Evaluación segura y gráficas 3D | 13 |
 | Métodos Newton-Raphson, secante y falsa posición | 19 |
-| Interfaz de calculadora y visualizador (AppTest) | 8 |
-| **Total** | **81** |
+| Conversión entre bases | 23 |
+| Análisis del error | 10 |
+| Polinomios de Taylor y Maclaurin | 18 |
+| Calculadora y visualizador fase 2 (AppTest) | 8 |
+| Conversión y análisis en calculadora (AppTest) | 4 |
+| Taylor y Maclaurin en calculadora (AppTest) | 3 |
+| **Total** | **139** |
 
 La suite incluye pruebas de convergencia, validación de entradas, límites de
-iteraciones, tablas, AST seguro para superficies y recorridos de interfaz con
-Streamlit AppTest.
+iteraciones, conversión con redondeo, análisis de errores relativos con exacto
+cero, AST seguro para superficies y recorridos de interfaz con Streamlit AppTest.
 
 ## 14. Ejemplos de uso
 

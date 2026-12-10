@@ -50,7 +50,7 @@ def normalizar_expresion(expresion):
     return expresion
 
 
-def interpretar_nodo(nodo):
+def interpretar_nodo(nodo, exactos=False, expresion=None):
 
     # Valores numéricos
     if isinstance(nodo, ast.Constant):
@@ -59,6 +59,16 @@ def interpretar_nodo(nodo):
             return sp.Integer(nodo.value)
 
         if type(nodo.value) is float:
+
+            if exactos:
+                literal = ast.get_source_segment(
+                    expresion,
+                    nodo
+                )
+
+                if literal is not None:
+                    return sp.Rational(literal)
+
             return sp.Float(nodo.value)
 
     # Variables y constantes
@@ -70,8 +80,16 @@ def interpretar_nodo(nodo):
     # Operaciones matemáticas
     if isinstance(nodo, ast.BinOp):
 
-        izquierda = interpretar_nodo(nodo.left)
-        derecha = interpretar_nodo(nodo.right)
+        izquierda = interpretar_nodo(
+            nodo.left,
+            exactos,
+            expresion
+        )
+        derecha = interpretar_nodo(
+            nodo.right,
+            exactos,
+            expresion
+        )
 
         if isinstance(nodo.op, ast.Add):
             return izquierda + derecha
@@ -91,7 +109,11 @@ def interpretar_nodo(nodo):
     # Signos positivos y negativos
     if isinstance(nodo, ast.UnaryOp):
 
-        valor = interpretar_nodo(nodo.operand)
+        valor = interpretar_nodo(
+            nodo.operand,
+            exactos,
+            expresion
+        )
 
         if isinstance(nodo.op, ast.USub):
             return -valor
@@ -113,7 +135,11 @@ def interpretar_nodo(nodo):
                         "La función debe recibir un argumento."
                     )
 
-                argumento = interpretar_nodo(nodo.args[0])
+                argumento = interpretar_nodo(
+                    nodo.args[0],
+                    exactos,
+                    expresion
+                )
 
                 return FUNCIONES[nombre](argumento)
 
@@ -122,7 +148,7 @@ def interpretar_nodo(nodo):
     )
 
 
-def interpretar_expresion(expresion):
+def interpretar_expresion(expresion, exactos=False):
 
     expresion = normalizar_expresion(expresion)
 
@@ -136,7 +162,11 @@ def interpretar_expresion(expresion):
 
         arbol = ast.parse(expresion, mode="eval")
 
-        return interpretar_nodo(arbol.body)
+        return interpretar_nodo(
+            arbol.body,
+            exactos,
+            expresion
+        )
 
     except Exception as error:
 
