@@ -9,6 +9,7 @@ from metodos.secante import secante
 from matematicas.analisis_error import analizar_error
 from matematicas.sistemas_numericos import convertir_base
 from matematicas.series_taylor import calcular_taylor, ORDEN_MAXIMO
+from matematicas.interpolacion_lagrange import interpolar_lagrange, MAX_NODOS
 from modelado.graficas_2d import graficar_biseccion, graficar_funcion
 
 
@@ -32,7 +33,8 @@ HERRAMIENTAS_DISPONIBLES = [
     *METODOS_DISPONIBLES,
     "Conversión entre bases",
     "Análisis del error",
-    "Taylor y Maclaurin"
+    "Taylor y Maclaurin",
+    "Interpolación de Lagrange"
 ]
 
 
@@ -562,6 +564,79 @@ def _mostrar_taylor():
         st.info(f"No se muestra el error real: {resultado['error_real_razon']}")
 
 
+def _mostrar_lagrange():
+
+    st.caption(
+        "Ingresa x_i e y_i como listas de expresiones numéricas separadas "
+        f"por comas; se admiten entre 2 y {MAX_NODOS} pares. "
+        "Las x_i deben ser distintas."
+    )
+
+    with st.form("calculadora_lagrange_form"):
+
+        nodos_x = st.text_input(
+            "Nodos x_i",
+            value="0, 1, 2",
+            key="lagrange_nodos_x"
+        )
+
+        nodos_y = st.text_input(
+            "Valores y_i",
+            value="1, 2, 5",
+            key="lagrange_nodos_y"
+        )
+
+        punto = st.text_input(
+            "Punto de evaluación x",
+            value="3",
+            key="lagrange_punto"
+        )
+
+        interpolar = st.form_submit_button(
+            "Interpolar",
+            type="primary",
+            key="calcular_lagrange"
+        )
+
+    if interpolar:
+
+        st.session_state.pop(CLAVE_RESULTADO, None)
+
+        try:
+            resultado = interpolar_lagrange(
+                nodos_x,
+                nodos_y,
+                punto
+            )
+        except ValueError as error:
+            st.error(f"No fue posible interpolar los nodos: {error}")
+        else:
+            st.session_state[CLAVE_RESULTADO] = {
+                "metodo": "Interpolación de Lagrange",
+                "resultado": resultado
+            }
+
+    datos = st.session_state.get(CLAVE_RESULTADO)
+
+    if datos is None or datos["metodo"] != "Interpolación de Lagrange":
+        return
+
+    resultado = datos["resultado"]
+    st.success(f"Polinomio interpolante con {resultado['nodos']} nodos.")
+    st.latex(rf"P(x) = {resultado['polinomio_latex']}")
+    st.metric(
+        f"P({resultado['punto']})",
+        resultado["valor_en_punto_decimal"]
+    )
+    st.subheader("Bases y procedimiento de Lagrange")
+    st.dataframe(
+        resultado["pasos"],
+        use_container_width=True,
+        hide_index=True
+    )
+    st.info(resultado["aclaracion"])
+
+
 def mostrar_calculadora():
 
     st.title("🧮 Calculadora numérica")
@@ -587,5 +662,7 @@ def mostrar_calculadora():
         _mostrar_conversion()
     elif herramienta == "Análisis del error":
         _mostrar_analisis_error()
-    else:
+    elif herramienta == "Taylor y Maclaurin":
         _mostrar_taylor()
+    else:
+        _mostrar_lagrange()

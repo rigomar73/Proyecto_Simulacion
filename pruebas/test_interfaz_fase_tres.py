@@ -155,3 +155,41 @@ def test_calculadora_taylor_informa_expresion_no_permitida():
 
     assert CLAVE_RESULTADO not in aplicacion.session_state
     assert aplicacion.error
+
+
+def test_calculadora_muestra_interpolante_y_bases_de_lagrange():
+
+    aplicacion = abrir_calculadora()
+    seleccionar_herramienta(aplicacion, "Interpolación de Lagrange")
+    aplicacion.button(key="calcular_lagrange").click().run()
+
+    resultado = aplicacion.session_state[CLAVE_RESULTADO]["resultado"]
+
+    assert resultado["polinomio"] == "x**2 + 1"
+    assert resultado["valor_en_punto"] == "10"
+    assert len(resultado["pasos"]) == 3
+
+
+def test_calculadora_lagrange_informa_si_las_listas_tienen_distinto_tamano():
+
+    aplicacion = abrir_calculadora()
+    seleccionar_herramienta(aplicacion, "Interpolación de Lagrange")
+    aplicacion.text_input(key="lagrange_nodos_x").set_value("0, 1")
+    aplicacion.text_input(key="lagrange_nodos_y").set_value("1")
+    aplicacion.button(key="calcular_lagrange").click().run()
+
+    assert CLAVE_RESULTADO not in aplicacion.session_state
+    assert "misma cantidad" in aplicacion.error[0].value
+
+
+def test_calculadora_lagrange_informa_abscisas_repetidas():
+
+    aplicacion = abrir_calculadora()
+    seleccionar_herramienta(aplicacion, "Interpolación de Lagrange")
+    aplicacion.text_input(
+        key="lagrange_nodos_x"
+    ).set_value("0, 1, 1")
+    aplicacion.button(key="calcular_lagrange").click().run()
+
+    assert CLAVE_RESULTADO not in aplicacion.session_state
+    assert "x_i deben ser únicos" in aplicacion.error[0].value

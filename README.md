@@ -17,7 +17,6 @@
 |---|---|---|
 | Samuel Ocampo Villegas | 2459503 |  |
 | Rigoberto Ospina Martinez | 2459734 |  |
-|  |  |  |
 
 ## 1. Descripción del proyecto
 
@@ -119,6 +118,7 @@ La conexión a internet será necesaria únicamente para las funcionalidades que
 - [x] Conversión con signo y parte fraccionaria entre bases 2–36.
 - [x] Análisis de errores absoluto, relativo y porcentual.
 - [x] Polinomios de Taylor y Maclaurin hasta orden 20.
+- [x] Interpolación polinómica de Lagrange.
 
 ### 5.2. Motor matemático local
 
@@ -127,6 +127,7 @@ La conexión a internet será necesaria únicamente para las funcionalidades que
 - [x] Implementación del método de bisección.
 - [x] Implementación de Newton-Raphson, secante y falsa posición.
 - [x] Implementación de aproximaciones de Taylor y Maclaurin.
+- [x] Implementación de interpolación polinómica de Lagrange.
 - [x] Implementación de operaciones aritméticas.
 - [x] Generación de procedimientos matemáticos mediante árboles de sintaxis abstracta (AST).
 - [x] Validación básica de entradas.
@@ -184,8 +185,8 @@ La conexión a internet será necesaria únicamente para las funcionalidades que
 | Polinomios de Taylor y Maclaurin (orden 0–20) | Implementado |
 | Conversión entre sistemas numéricos (bases 2–36) | Implementado |
 | Análisis del error | Implementado |
+| Interpolación polinómica de Lagrange | Implementado |
 | Aritmética computacional | Pendiente |
-| Interpolación de Lagrange | Pendiente |
 | Diferencias divididas de Newton | Pendiente |
 | Sistemas de ecuaciones no lineales | Pendiente |
 | Ajuste de curvas | Pendiente |
@@ -224,6 +225,13 @@ evalúa la aproximación en un punto y muestra el desarrollo término a término
 Solo compara el error absoluto real cuando la función tiene un valor real finito
 en ese punto; es un error local, no una cota global. La función, el centro y el
 punto se interpretan con el parser AST seguro y las funciones permitidas.
+La interpolación de Lagrange recibe dos listas separadas por comas (`x_i` e `y_i`)
+y un punto de evaluación. Requiere al menos dos pares, igual cantidad de valores
+en ambas listas, abscisas únicas y admite hasta 20 nodos; cada entrada numérica
+puede ser una expresión segura de hasta 300 caracteres y con exponentes de magnitud
+máxima 1000. Muestra el polinomio, sus bases `L_i(x)` y el valor interpolado; el
+resultado no afirma que el polinomio represente una función desconocida fuera de
+los nodos proporcionados.
 Otros métodos numéricos siguen pendientes. El visualizador 3D se limita a
 superficies reales z = f(x, y). Su evaluador acepta x, y, pi, e, E, operaciones
 aritméticas y funciones matemáticas permitidas (trigonométricas, raíz, exponencial,
@@ -279,6 +287,7 @@ Proyect_simulacion/
 │   ├── __init__.py
 │   ├── analisis_error.py
 │   ├── aritmetica.py
+│   ├── interpolacion_lagrange.py
 │   ├── series_taylor.py
 │   └── sistemas_numericos.py
 │
@@ -303,6 +312,7 @@ Proyect_simulacion/
 │   ├── test_aritmetica.py
 │   ├── test_biseccion.py
 │   ├── test_graficas_3d.py
+│   ├── test_interpolacion_lagrange.py
 │   ├── test_interfaz_fase_dos.py
 │   ├── test_interfaz_fase_tres.py
 │   ├── test_nuevos_metodos.py
@@ -476,6 +486,13 @@ python -m pytest pruebas/test_series_taylor.py -v
 python -m pytest pruebas/test_interfaz_fase_tres.py -v
 ```
 
+Para probar la interpolación de Lagrange:
+
+```bash
+python -m pytest pruebas/test_interpolacion_lagrange.py -v
+python -m pytest pruebas/test_interfaz_fase_tres.py -k lagrange -v
+```
+
 ### 13.1. Pruebas desarrolladas
 
 | Módulo | Cantidad de pruebas |
@@ -488,10 +505,12 @@ python -m pytest pruebas/test_interfaz_fase_tres.py -v
 | Conversión entre bases | 23 |
 | Análisis del error | 10 |
 | Polinomios de Taylor y Maclaurin | 18 |
+| Interpolación polinómica de Lagrange | 15 |
 | Calculadora y visualizador fase 2 (AppTest) | 8 |
 | Conversión y análisis en calculadora (AppTest) | 4 |
 | Taylor y Maclaurin en calculadora (AppTest) | 3 |
-| **Total** | **139** |
+| Interpolación de Lagrange en calculadora (AppTest) | 3 |
+| **Total** | **157** |
 
 La suite incluye pruebas de convergencia, validación de entradas, límites de
 iteraciones, conversión con redondeo, análisis de errores relativos con exacto
